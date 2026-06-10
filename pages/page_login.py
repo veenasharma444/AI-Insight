@@ -85,11 +85,11 @@ def generate_login_page():
                         ], width=6),
                     ], style={'borderBottom': f'2px solid {BORDER}', 'marginBottom': '40px'}),
                     
-                    # Login Form (hidden/shown via callback)
-                    html.Div(id='login-form-container', style={'display': 'block'}),
+                    # Login Form - Pre-populated with get_login_form()
+                    html.Div(id='login-form-container', children=get_login_form(), style={'display': 'block'}),
                     
-                    # Signup Form (hidden/shown via callback)
-                    html.Div(id='signup-form-container', style={'display': 'none'}),
+                    # Signup Form - Initially empty
+                    html.Div(id='signup-form-container', children=None, style={'display': 'none'}),
                     
                     # Error Alert
                     html.Div(id='auth-error-message', style={'marginTop': '20px'}),
@@ -333,11 +333,13 @@ def get_signup_form():
 
 @callback(
     [Output('login-form-container', 'children'),
-    Output('signup-form-container', 'children'),
-    Output('btn-login-tab', 'style'),
-    Output('btn-signup-tab', 'style')],
+     Output('login-form-container', 'style'),
+     Output('signup-form-container', 'children'),
+     Output('signup-form-container', 'style'),
+     Output('btn-login-tab', 'style'),
+     Output('btn-signup-tab', 'style')],
     [Input('btn-login-tab', 'n_clicks'),
-    Input('btn-signup-tab', 'n_clicks')],
+     Input('btn-signup-tab', 'n_clicks')],
     prevent_initial_call=False
 )
 def switch_auth_tabs(login_clicks, signup_clicks):
@@ -372,7 +374,17 @@ def switch_auth_tabs(login_clicks, signup_clicks):
     login_form = get_login_form() if login_active else None
     signup_form = get_signup_form() if not login_active else None
     
-    return login_form, signup_form, login_style, signup_style
+    login_container_style = {'display': 'block'} if login_active else {'display': 'none'}
+    signup_container_style = {'display': 'block'} if not login_active else {'display': 'none'}
+    
+    return (
+        login_form,
+        login_container_style,
+        signup_form,
+        signup_container_style,
+        login_style,
+        signup_style
+    )
 
 
 # ════════════════════════════════════════════════════════════════
@@ -383,7 +395,7 @@ def switch_auth_tabs(login_clicks, signup_clicks):
     Output('user-auth-store', 'data'),
     Input('btn-sign-in', 'n_clicks'),
     [State('login-username', 'value'),
-    State('login-password', 'value')],
+     State('login-password', 'value')],
     prevent_initial_call=True
 )
 def handle_sign_in(n_clicks, username, password):
